@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/layui/2.12.0/css/layui.css"
+    integrity="sha512-XKmJdVGzGwAyt65kBAuJd5U9tBF/qzupFZ21eOuD22ZVqzpHi3G4hb8smYv/9a0lAwgvT47vRcDQv+cpcfCjIA=="
+    crossorigin="anonymous"
+    referrerpolicy="no-referrer"
+/>
+<meta charset="UTF-8" />
+<title>数据展示</title>
+<button
+    class="logout-btn"
+    onclick="logout()"
+    style="
+    float: right;
+    background: #d9534f;
+    color: #fff;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-bottom: 20px;
+    "
+>
+    退出登录
+</button>
+
+<style>
+    body {
+    font-family: "Segoe UI", Arial;
+    background: #eef1f6;
+    padding: 20px;
+    color: #333;
+    }
+
+    h2 {
+    font-weight: 600;
+    margin-bottom: 25px;
+    }
+
+    /* 搜索区域 */
+    .search-box {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    background: #fff;
+    padding: 15px 18px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    margin-bottom: 20px;
+    }
+
+    .search-box input,
+    .search-box select {
+    padding: 8px 12px;
+    border: 1px solid #d0d7e5;
+    border-radius: 6px;
+    font-size: 14px;
+    background: #fafbff;
+    transition: 0.2s;
+    }
+
+    .search-box input:focus,
+    .search-box select:focus {
+    border-color: #4a8df0;
+    box-shadow: 0 0 5px rgba(74, 141, 240, 0.3);
+    outline: none;
+    }
+
+    .search-box button {
+    padding: 9px 18px;
+    background: #4a8df0;
+    border: none;
+    color: #fff;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    }
+
+    .search-box button:hover {
+    background: #357ae8;
+    }
+
+    /* 表格 */
+    .table_list {
+width: 100%;
+border-collapse: collapse;
+background: #fff;
+border-radius: 10px;
+overflow: hidden;
+box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+.table_th, td {
+padding: 10px 12px;
+border-bottom: 1px solid #f0f0f5;
+text-align: left;
+height: 20px;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+}
+
+.table_th {
+background: #f5f7fb;
+font-weight: 600;
+text-align: center;
+cursor: pointer;
+user-select: none;
+}
+
+.table_tr:hover td {
+background: #f8faff;
+}
+
+.table_th:nth-child(1), .table_td:nth-child(1) { width: 30%; }
+.table_th:nth-child(2), .table_td:nth-child(2) { width: 25%; }
+.table_th:nth-child(3), .table_td:nth-child(3) { width: 20%; }
+.table_th:nth-child(4), .table_td:nth-child(4) { width: 25%; }
+
+.table_td {
+padding-left: 12px;
+}
+
+    /* 分页 */
+    .pagination {
+    margin-top: 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #fff;
+    padding: 12px 16px;
+    width: fit-content;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    }
+
+    .pagination button {
+    padding: 6px 12px;
+    background: #4a8df0;
+    border: none;
+    color: #fff;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    }
+
+    .pagination button:hover {
+    background: #357ae8;
+    }
+
+    .pagination select {
+    padding: 6px 10px;
+    border: 1px solid #d0d7e5;
+    border-radius: 6px;
+    background: #fafbff;
+    font-size: 14px;
+    }
+
+    #pageInfo {
+    font-weight: 600;
+    color: #444;
+    }
+
+    /* 退出按钮 */
+    .logout-btn {
+    transition: 0.2s;
+    }
+
+    .logout-btn:hover {
+    background: #c64542 !important;
+    }
+</style>
+</head>
+<body>
+    <script
+    src="https://cdnjs.cloudflare.com/ajax/libs/layui/2.12.0/layui.js"
+    integrity="sha512-Ep0PTR3khmcfuIsWC+Nd78hdlfGDmIqB5ASyAoPmDU8qPLsOEwEHS8kRSGhBLFkkjh9mL7QPp0zzQ+Asxc867g=="
+    crossorigin="anonymous"
+    referrerpolicy="no-referrer"
+></script>
+<h2>数据列表</h2>
+
+
+<!-- ⭐ 新增内容：日期范围 + 条数选择 -->
+<div class="search-box">
+    
+    <div style="display: flex;flex-direction: column;">
+         <div class="">域名</div>
+    <input id="searchDomain" placeholder="搜索域名" />
+    </div>
+
+    <div  style="display: flex;flex-direction: column;" >
+    <label class="">时间范围</label>
+    <div class="layui-input-inline" style="width: 300px;">
+        <input
+        type="text"
+        class="layui-input"
+        id="laydate-range-datetime"
+        placeholder=" 时间范围 "
+        />
+    </div>
+    </div>
+    <div>
+    <button onclick="loadData(1)" style="margin-top: 20px;">搜索</button>
+
+    </div>
+</div>
+
+<table class="table_list">
+    <thead>
+    <tr class="table_tr">
+        <th class="table_th">域名</th>
+        <th class="table_th" onclick="toggleSort()">日期 ↑↓</th>
+        <th class="table_th">次数</th>
+        <th class="table_th">类型</th>
+    </tr>
+    </thead>
+    <tbody id="dataTable"></tbody>
+</table>
+
+<div class="pagination">
+    <button onclick="prevPage()">上一页</button>
+    <span id="pageInfo"></span>
+    <button onclick="nextPage()">下一页</button>
+    <label>每页条数</label>
+    <select
+    id="pageSizeSelect"
+    onchange="changePageSize()"
+    >
+    <option value="10">10 条</option>
+    <option value="20">20 条</option>
+    <option value="50">50 条</option>
+    <option value="100">100 条</option>
+    </select>
+</div>
+
+<script>
+    let page = 1
+    let pageSize = 10
+    let sortOrder = "desc"
+
+    function changePageSize() {
+    pageSize = document.getElementById(
+        "pageSizeSelect"
+    ).value
+    loadData(1)
+    }
+
+    function toggleSort() {
+    sortOrder = sortOrder === "asc" ? "desc" : "asc"
+    loadData(1)
+    }
+
+    function loadData(p) {
+    page = p
+
+    let domain =
+        document.getElementById("searchDomain").value
+  let dateRange = document.getElementById("laydate-range-datetime").value;
+    let startDate = "";
+    let endDate = "";
+    if (dateRange.includes(" - ")) {
+        let parts = dateRange.split(" - ");
+        startDate = parts[0];
+        endDate = parts[1];
+    }
+
+    fetch(
+        `get_data.php?page=${page}&pageSize=${pageSize}&domain=${domain}&sort=date&order=${sortOrder}&startDate=${startDate}&endDate=${endDate}`
+    )
+        .then((res) => res.json())
+        .then((res) => {
+        let tbody = document.getElementById("dataTable")
+        tbody.innerHTML = ""
+
+        res.data.forEach((row) => {
+            let tr = `
+        <tr calss="table_tr">
+            <td calss="table_td">${row.domain}</td>
+            <td calss="table_td">${row.date}</td>
+            <td calss="table_td">${row.click_count}</td>
+            <td calss="table_td">${row.file_key}</td>
+        </tr>
+    `
+            tbody.innerHTML += tr
+        })
+
+        document.getElementById(
+            "pageInfo"
+        ).innerHTML = `第 ${res.page} 页 / 共 ${res.totalPages} 页`
+        })
+    }
+
+    function prevPage() {
+    if (page > 1) loadData(page - 1)
+    }
+
+    function nextPage() {
+    loadData(page + 1)
+    }
+
+    loadData(1)
+
+    function logout() {
+    fetch("logout.php")
+        .then((res) => res.json())
+        .then((data) => {
+        if (data.code === 200) {
+            location.href = "login.html"
+        }
+        })
+    }
+    // 快捷选择日期
+    function setQuickDate(type) {
+    let now = new Date()
+    let target = new Date()
+
+    if (type === 1) {
+        // 昨天
+        target.setDate(now.getDate() - 1)
+    } else if (type === 2) {
+        // 前天
+        target.setDate(now.getDate() - 2)
+    }
+
+    let y = target.getFullYear()
+    let m = String(target.getMonth() + 1).padStart(
+        2,
+        "0"
+    )
+    let d = String(target.getDate()).padStart(2, "0")
+    let dateStr = `${y}-${m}-${d}`
+
+    document.getElementById("startDate").value = dateStr
+    document.getElementById("endDate").value = dateStr
+    }
+
+    // 精确格式化 datetime-local
+    function formatDateTime(dt) {
+    let y = dt.getFullYear()
+    let m = String(dt.getMonth() + 1).padStart(2, "0")
+    let d = String(dt.getDate()).padStart(2, "0")
+    let hh = String(dt.getHours()).padStart(2, "0")
+    let mm = String(dt.getMinutes()).padStart(2, "0")
+    let ss = String(dt.getSeconds()).padStart(2, "0")
+    return `${y}-${m}-${d}T${hh}:${mm}:${ss}`
+    }
+
+    layui.use(function () {
+    var laydate = layui.laydate
+
+    laydate.render({
+        elem: "#laydate-range-datetime",
+        type: "datetime",
+        range: true,
+    })
+    })
+</script>
+</body>
+</html>
